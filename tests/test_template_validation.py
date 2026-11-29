@@ -76,8 +76,7 @@ def test_template_rendering():
         config_file=str(config_file),
         schema_file=str(schema_file),
         backup_dir=str(backup_dir),
-        auto_backup_dir=str(auto_backup_dir),
-        flask_app=None
+        auto_backup_dir=str(auto_backup_dir)
     )
 
     handler = IWSWebHandler(
@@ -134,8 +133,7 @@ def test_url_generation():
         config_file=str(config_file),
         schema_file=str(schema_file),
         backup_dir=str(backup_dir),
-        auto_backup_dir=str(auto_backup_dir),
-        flask_app=None
+        auto_backup_dir=str(auto_backup_dir)
     )
 
     handler = IWSWebHandler(

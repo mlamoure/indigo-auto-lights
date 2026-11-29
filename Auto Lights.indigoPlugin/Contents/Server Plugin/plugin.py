@@ -7,15 +7,9 @@ import socket
 import threading
 from datetime import datetime
 
-# NOTE: Werkzeug server import disabled - migrated to IWS. Kept for rollback capability.
-# from werkzeug.serving import make_server
-
 from auto_lights import utils
 from auto_lights.auto_lights_agent import AutoLightsAgent
 from auto_lights.auto_lights_config import AutoLightsConfig
-
-# NOTE: Flask imports disabled - migrated to IWS. Kept for rollback capability.
-# from config_web_editor.web_config_app import init_flask_app, app as flask_app
 
 try:
     import indigo
@@ -160,11 +154,6 @@ class Plugin(indigo.PluginBase):
         indigo.devices.subscribeToChanges()
         indigo.variables.subscribeToChanges()
 
-        # NOTE: Flask server disabled - migrated to IWS. Kept for rollback capability.
-        # Start the configuration web server if not disabled.
-        # if not self._disable_web_server:
-        #     self.start_configuration_web_server()
-
         # NOTE: IWS web handler uses lazy initialization (created on first request)
         # This avoids __file__ not defined error at startup
 
@@ -196,7 +185,6 @@ class Plugin(indigo.PluginBase):
         self.logger.debug("shutdown called")
         if hasattr(self, "_agent") and self._agent is not None:
             self._agent.shutdown()
-        # NOTE: Flask web server cleanup removed - migrated to IWS
 
     def deviceUpdated(
         self: indigo.PluginBase, orig_dev: indigo.Device, new_dev: indigo.Device
@@ -265,9 +253,6 @@ class Plugin(indigo.PluginBase):
         # process the change if the agent exists
         if self._agent is not None:
             self._agent.process_variable_change(orig_var, new_var, clock=clock)
-
-    # NOTE: Flask web server methods removed - migrated to IWS
-    # See git history (feature/migrate-to-iws branch) for rollback capability
 
     def closedPrefsConfigUi(self: indigo.PluginBase, values_dict, user_cancelled):
         """
@@ -353,7 +338,6 @@ class Plugin(indigo.PluginBase):
                 schema_file,
                 backup_dir,
                 auto_backup_dir,
-                flask_app=None,  # No Flask app for IWS mode
             )
             self._config_editor.reload_config_callback = self._init_config_and_agent
         return self._config_editor
@@ -361,7 +345,6 @@ class Plugin(indigo.PluginBase):
     def _init_iws_web_handler(self: indigo.PluginBase):
         """
         Initialize the IWS web handler for the configuration interface.
-        This replaces the separate Flask web server with IWS integration.
 
         Uses lazy initialization - called on first web request to avoid __file__ issues.
         """

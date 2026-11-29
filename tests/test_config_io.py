@@ -31,7 +31,6 @@ def editor(tmp_path):
         schema_file=SCHEMA_FILE,
         backup_dir=tmp_path / "backups",
         auto_backup_dir=tmp_path / "auto_backups",
-        flask_app=None,
     )
 
 

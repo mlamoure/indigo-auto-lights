@@ -68,7 +68,6 @@ def env(tmp_path):
         schema_file=SCHEMA_FILE,
         backup_dir=tmp_path / "backups",
         auto_backup_dir=tmp_path / "auto_backups",
-        flask_app=None,
     )
     editor.config_file.write_text(json.dumps(SEED_CONFIG))
     reloads = []
