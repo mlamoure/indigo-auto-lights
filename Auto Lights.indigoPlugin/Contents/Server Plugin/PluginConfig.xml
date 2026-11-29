@@ -1,50 +1,5 @@
 <?xml version="1.0"?>
 <PluginConfig>
-    <!-- NOTE: API configuration fields removed - migrated to IWS with direct indigo object access -->
-    <!-- Kept commented out for rollback capability
-    <Field id="api_intro_label" type="label" fontSize="small" alignWithControl="false" alignText="left">
-        <Label>Enter the Indigo API URL – your Reflector URL
-            Alternatively, if using local secrets (check Indigo Documentation), use your local server address, including http/https and port.
-            For local secrets (e.g. http://localhost:8176), disable SSL validation below.
-        </Label>
-    </Field>
-    <Field id="indigo_api_url" type="textfield" defaultValue="https://myreflector.indigodomo.net" tooltip="">
-        <Label>API URL:</Label>
-    </Field>
-    <Field id="disable_ssl_validation" type="checkbox" defaultValue="false">
-        <Label>Disable SSL/TLS Validation:</Label>
-    </Field>
-    <Field id="api_key" type="textfield" defaultValue="xxxxx-xxxxx-xxxxx-xxxxx" tooltip="">
-        <Label>API Key:</Label>
-    </Field>
-    <Field id="simpleSeparator1" type="separator" alignWithControl="false"/>
-    -->
-
-    <!-- NOTE: Flask web server configuration fields removed - migrated to IWS -->
-    <!-- Kept commented out for rollback capability
-    <Field type="checkbox"
-           id="disable_web_server"
-           defaultValue="false">
-        <Label>Disable the configuration web server:</Label>
-        <Description></Description>
-    </Field>
-
-    <Field enabledBindingId="disable_web_server" enabledBindingNegate="true" type="menu" id="web_config_bind_ip"
-           defaultValue="127.0.0.1">
-        <Label>Bind IP for web server:</Label>
-        <List>
-            <Option value="127.0.0.1">Localhost only</Option>
-            <Option value="0.0.0.0">All interfaces</Option>
-        </List>
-    </Field>
-    <Field enabledBindingId="disable_web_server" enabledBindingNegate="true" id="web_config_bind_port" type="textfield"
-           defaultValue="9000"
-           tooltip="">
-        <Label>Web server port:</Label>
-    </Field>
-    <Field id="simpleSeparator2" type="separator" alignWithControl="false"/>
-    -->
-
     <Field id="log_level" type="menu" defaultValue="20">
         <Label>Event Logging Level:</Label>
         <List>

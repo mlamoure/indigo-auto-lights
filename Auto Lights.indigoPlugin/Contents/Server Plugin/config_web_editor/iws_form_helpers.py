@@ -15,13 +15,15 @@ from wtforms.validators import DataRequired, Optional
 from markupsafe import Markup
 
 
-def create_field(field_name, field_schema):
+def create_field(field_name, field_schema, required=False):
     """
     Create a WTForms field based on JSON schema definition.
 
     Args:
         field_name: Name of the field
-        field_schema: JSON schema for this field
+        field_schema: JSON schema for this field (read only, never modified)
+        required: Whether the parent schema lists this field in its
+            ``required`` array
 
     Returns:
         WTForms field instance
@@ -29,7 +31,6 @@ def create_field(field_name, field_schema):
     label_text = field_schema.get("title", field_name)
     tooltip_text = field_schema.get("tooltip", "")
     field_type = field_schema.get("type")
-    required = field_schema.get("required", False)
 
     validators = []
     if required:
@@ -98,7 +99,13 @@ def generate_form_class_from_schema(schema):
     """
     Dynamically generate a WTForms Form class from a JSON schema.
 
-    This is the IWS equivalent of the Flask version, using Form instead of FlaskForm.
+    Uses WTForms' base Form (no CSRF).
+
+    The schema is only read. Callers pass the WebConfigEditor's cached
+    config_schema, which the MCP tools validate against, so writing into it
+    (for example replacing a JSON-Schema ``required`` array with a per-field
+    bool) breaks every later MCP config write and drops nested required
+    fields from the forms.
 
     Args:
         schema: JSON schema definition
@@ -107,25 +114,21 @@ def generate_form_class_from_schema(schema):
         Dynamically generated Form class
     """
     attrs = OrderedDict()
+    required_fields = schema.get("required", [])
 
     for prop, subschema in schema.get("properties", {}).items():
-        # Determine if this field is required
-        # Handle both list format (parent schema) and boolean format (already processed)
-        required_fields = schema.get("required", [])
-        if isinstance(required_fields, list):
-            subschema["required"] = (prop in required_fields)
-        # If required is already a boolean on subschema, leave it as is
+        is_required = prop in required_fields
 
         # Special handling for custom mapping fields (must come before object type check)
         # These fields have type: "object" but need custom field classes with widgets
         if prop in ("global_behavior_variables_map", "device_period_map"):
-            attrs[prop] = create_field(prop, subschema)
+            attrs[prop] = create_field(prop, subschema, required=is_required)
         # Nested object becomes a FormField
         elif subschema.get("type") == "object":
             subform_class = generate_form_class_from_schema(subschema)
             attrs[prop] = FormField(subform_class, label=subschema.get("title", prop))
         else:
-            attrs[prop] = create_field(prop, subschema)
+            attrs[prop] = create_field(prop, subschema, required=is_required)
 
     # Create a base Form class (not FlaskForm - no CSRF needed)
     class DynamicForm(Form):

@@ -71,7 +71,8 @@ This is an Indigo Home Automation plugin for automatic lighting control written 
 - `iws_form_helpers.py` - WTForms utilities for IWS (dynamic form generation from JSON schema)
 - `indigo_api_tools.py` - Direct indigo object access utilities (replaces HTTP API calls)
 - `Actions.xml` - Defines IWS action endpoints (`web_ui`, `static`)
-- Legacy Flask code preserved (commented out) for rollback capability
+
+**Shared schema, read only**: `WebConfigEditor.config_schema` is one object, used by the web editor to build forms and by the MCP tools to validate writes. Form code reads it and never writes into it: the old form builder replaced JSON-Schema `required` arrays with per-field bools in place, which broke every MCP config write after any zones, zone, lighting-period or plugin-config page rendered (until a plugin restart) and dropped the nested required fields from the forms. Pass derived values (such as `required`) as arguments instead. `tests/test_schema_not_mutated.py` guards this.
 
 ### Key Concepts
 
@@ -151,18 +152,6 @@ Or from any machine on your network (replace localhost with Indigo server addres
 http://<indigo-server-ip>:8176/message/com.vtmikel.autolights/web_ui/
 ```
 
-### Rollback Instructions
-
-All Flask-related code has been preserved (commented out) for rollback capability. To revert to Flask:
-
-1. Uncomment Flask imports in `plugin.py:15-16`
-2. Uncomment `start_configuration_web_server()` call in `plugin.py:84-85`
-3. Uncomment Flask server code in `start_configuration_web_server()` method
-4. Uncomment API environment variables in `closedPrefsConfigUi()` method
-5. Uncomment web server restart logic in `closedPrefsConfigUi()` method
-6. Restore PluginConfig.xml fields (API URL, API key, web server settings)
-7. Update requirements.txt to include Flask dependencies
-
 ### Dependencies
 
 **Current (IWS mode)**, in the bundle's `Contents/Server Plugin/requirements.txt` (Indigo pip-installs it on every server that runs the plugin, so runtime dependencies only):
@@ -173,9 +162,7 @@ All Flask-related code has been preserved (commented out) for rollback capabilit
 
 The repo-root `requirements.txt` repeats the runtime pins and adds the test tools (pytest, PyYAML for `tests/configs/*.yaml`).
 
-**Removed (Flask mode)**:
-- Flask, Flask-WTF, requests, click, blinker, itsdangerous, certifi, urllib3, idna, charset-normalizer
-- python-dotenv (only the legacy Flask `web_config_app.py` imports it)
+The standalone Flask editor and its dependencies (Flask, Flask-WTF, python-dotenv, requests and their transitive packages) are gone; the IWS editor is the only web UI.
 
 ## Indigo Web Server (IWS) Integration Reference
 

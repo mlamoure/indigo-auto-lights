@@ -58,8 +58,7 @@ def test_iws_handler():
             config_file=config_file,
             schema_file=schema_file,
             backup_dir=backup_dir,
-            auto_backup_dir=auto_backup_dir,
-            flask_app=None
+            auto_backup_dir=auto_backup_dir
         )
 
         # Initialize IWS handler
@@ -169,8 +168,7 @@ def test_lighting_period_post_with_none_values():
             config_file=temp_config_file,
             schema_file=schema_file,
             backup_dir=backup_dir,
-            auto_backup_dir=auto_backup_dir,
-            flask_app=None
+            auto_backup_dir=auto_backup_dir
         )
 
         handler = IWSWebHandler(
@@ -284,8 +282,7 @@ def test_all_page_routes():
             config_file=config_file,
             schema_file=schema_file,
             backup_dir=backup_dir,
-            auto_backup_dir=auto_backup_dir,
-            flask_app=None
+            auto_backup_dir=auto_backup_dir
         )
 
         handler = IWSWebHandler(
@@ -373,8 +370,7 @@ def test_zone_post_operations():
             config_file=temp_config_file,
             schema_file=schema_file,
             backup_dir=backup_dir,
-            auto_backup_dir=auto_backup_dir,
-            flask_app=None
+            auto_backup_dir=auto_backup_dir
         )
 
         handler = IWSWebHandler(
