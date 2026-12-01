@@ -76,3 +76,6 @@ tests/test_auto_backups/
 
 # direnv
 .direnv
+
+# Local symlink to mike-local-development-scripts (never publish)
+/package_indigo_plugin_for_release.sh
