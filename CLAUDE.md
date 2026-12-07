@@ -2,6 +2,17 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Audience
+
+**Audience: published product.** This plugin is published on GitHub for other Indigo users; the
+owner's home is one install among many. Design features, defaults, wording and docs for the general
+user, never around one home's devices, rooms or habits. A defect met in the owner's home is fixed in
+the plugin for everyone, not worked around there.
+
+Friction met while *using* the plugin (not while developing it here) goes through the
+`product-feedback` skill: propose the improvement to the owner, and file an issue only once the
+owner agrees.
+
 ## Commands
 
 ### Testing
