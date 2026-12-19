@@ -49,8 +49,8 @@ Example output:
 
 ## The Web Config Editor
 
-Auto Lights uses a web interface to build and configure your Zones. This path was chosen because the interface needed is
-too advanced for the Indigo native ConfigUI. See [here](#screenshots) for screenshots.
+Use the [web editor](#screenshots) to group lights and presence sensors into zones, then choose
+the lighting periods that apply to each zone.
 
 The web configuration interface is integrated with Indigo's built-in Web Server (IWS):
 
@@ -134,12 +134,25 @@ Additionally, available under **Plugins > Auto Lights**:
 
 ## Screenshots
 
-### Zone Editor
-
-![Zone Editor](screenshots/zone_edit.png)
+These examples follow the Kitchen zone in a sample home.
 
 ### Lighting Zones
 
-![Lighting Zones](screenshots/zones.png)
+Select a zone name to edit it. The Kitchen has three lights, two presence devices and three linked lighting periods.
 
-```
+![Lighting Zones showing device and period counts for five sample zones](screenshots/zones.png)
+
+### Zone Editor
+
+Use the arrows to move devices between **Available** and **Selected**. In this example, Auto Lights
+can turn the island pendants and counter lights on and off. The table lamp is in **Off Lights**,
+so you turn it on manually and Auto Lights can turn it off when the kitchen is empty.
+
+![Kitchen zone with three linked periods, two on and off lights, and one off-only lamp](screenshots/zone_edit.png)
+
+### Lighting Periods
+
+Check **Linked Zones** before editing a shared period. Changing the Evening hours here affects all
+five zones. Select a zone name to adjust just that zone’s assignments.
+
+![Lighting Periods showing start and end times and the zones that use each period](screenshots/lighting_periods.png)
