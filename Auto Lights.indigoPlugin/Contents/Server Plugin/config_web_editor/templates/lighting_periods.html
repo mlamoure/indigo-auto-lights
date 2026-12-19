@@ -2,6 +2,7 @@
 <html>
   <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Lighting Periods - Indigo Auto Lights</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
   </head>
@@ -42,7 +43,7 @@
                 </td>
                 <td>
                   <a class="btn" href="{{ url_for('lighting_period_config', period_id=period.id.data) }}">Edit</a><br>
-                  <button type="button" class="btn" onclick="confirmDelete('{{ period.id.data }}')" style="margin-top: 8px;">Delete</button>
+                  <button type="button" class="btn danger" onclick="confirmDelete('{{ period.id.data }}')" style="margin-top: 8px;">Delete</button>
                 </td>
               </tr>
             {% endfor %}

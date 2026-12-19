@@ -2,6 +2,7 @@
 <html>
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Configuration Backup - Indigo Auto Lights</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
 </head>
@@ -29,7 +30,7 @@
                 <td>
                     <form method="POST" action="{{ url_for('config_backup') }}" style="margin:0;" onsubmit="return confirm('This will reset your Auto Lights config to default and take a backup in Automatic Backups. Are you sure?');">
                         <input type="hidden" name="action" value="reset_defaults">
-                        <button type="submit" class="btn">Reset to Defaults</button>
+                        <button type="submit" class="btn danger">Reset to Defaults</button>
                     </form>
                 </td>
             </tr>

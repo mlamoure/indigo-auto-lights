@@ -2,6 +2,7 @@
 <html>
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Auto Lights Configuration - Indigo Auto Lights</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
 </head>
@@ -18,7 +19,7 @@
             {% for field in plugin_form if field.name not in ['submit', 'csrf_token'] %}
             {{ render_field(field) }}
             {% endfor %}
-            <div>
+            <div class="form-actions">
                 <input type="submit" value="Save" class="btn">
                 <button type="button" class="btn" onclick="window.location.href='{{ url_for('index') }}'">Cancel</button>
             </div>

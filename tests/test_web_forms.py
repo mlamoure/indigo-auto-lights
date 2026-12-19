@@ -94,7 +94,16 @@ def test_zone_save_coerces_nested_fields_and_renders_them_selected(web):
     )
     assert zone["behavior_settings"]["lock_duration"] == 15
 
+    dashboard = request("GET", "zones")
+    assert 'page=zone/0">Den</a>' in dashboard
+    assert '<td data-label="Lights">3</td>' in dashboard
+    assert '<td data-label="Presence devices">1</td>' in dashboard
+    assert '<td data-label="Periods">1</td>' in dashboard
+    assert saved()["zones"][0] == zone
+
     html = request("GET", "zone/0")
+    assert 'aria-current="page">Zones</a>' in html
+    assert 'for="device_settings-on_lights_dev_ids_selected">Selected</label>' in html
     assert '<option value="20" selected>Outlet</option>' in html
     assert '<option value="31" selected>Lux</option>' in html
     assert '<option selected value="500">min_lux</option>' in html
