@@ -142,21 +142,6 @@
         </table>
     </div>
 </div>
-<script>
-    document.getElementById('create-manual-backup').addEventListener('click'
-        , function () {
-            var form = document.createElement('form');
-            form.method = 'post';
-            form.style.display = 'none';
-            var inputAction = document.createElement('input');
-            inputAction.type = 'hidden';
-            inputAction.name = 'action';
-            inputAction.value = 'create_manual';
-            form.appendChild(inputAction);
-            document.body.appendChild(form);
-            form.submit();
-        });
-</script>
 <hr>
 <div id="documentation-snippet"></div>
 <script>
