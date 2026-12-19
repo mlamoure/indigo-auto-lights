@@ -55,6 +55,7 @@ the lighting periods that apply to each zone.
 The web configuration interface is integrated with Indigo's built-in Web Server (IWS):
 
 - **No separate web server configuration needed** - no need to configure bind IPs, ports, or API keys
+- **Built-in help** - Indigo serves the documentation and [Marked](https://www.npmjs.com/package/marked/v/18.4.2) locally, so help works without internet access.
 - **Integrated authentication** - uses the same Indigo credentials as your Indigo web interface
 - **Simple access** - available through Indigo's standard web server on port 8176
 

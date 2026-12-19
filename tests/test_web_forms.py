@@ -5,7 +5,9 @@ fields validate their choices."""
 
 import json
 import os
+import re
 import shutil
+from pathlib import Path
 
 import pytest
 from werkzeug.datastructures import MultiDict
@@ -56,6 +58,38 @@ def web(tmp_path):
         return json.loads(conf.read_text())
 
     return request, saved, editor
+
+
+@pytest.mark.parametrize(
+    "page",
+    [
+        "index",
+        "zones",
+        "zone/new",
+        "lighting_periods",
+        "lighting_period/new",
+        "plugin_config",
+        "config_backup",
+    ],
+)
+def test_help_uses_one_local_marked_script(web, page):
+    request, _, _ = web
+    html = request("GET", page)
+    static = Path(BASE).parent / "Resources" / "static"
+    scripts = re.findall(r'<script[^>]+src="([^"]+)"', html)
+    prefix = "/com.vtmikel.autolights/static/"
+    assert all(src.startswith(prefix) for src in scripts)
+    (marked,) = [src for src in scripts if src.endswith("/marked.umd.js")]
+    script = static / marked.removeprefix(prefix)
+    assert script.is_file()
+    assert script.with_name("LICENSE").is_file()
+
+    # Contextual help extracts its section by exact heading before parsing.
+    if page != "index":
+        heading = re.search(r'README_SECTION_NAME = "([^"]+)"', html)
+        assert heading
+        docs = (static / "Documentation.MD").read_text(encoding="utf-8")
+        assert f"## {heading.group(1)}" in docs.splitlines()
 
 
 def test_zone_save_coerces_nested_fields_and_renders_them_selected(web):
