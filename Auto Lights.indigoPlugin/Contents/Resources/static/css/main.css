@@ -1,285 +1,230 @@
-/* Main CSS for Indigo Auto Lights */
+:root {
+    --ink: #192e40;
+    --muted: #526679;
+    --line: #dce3e9;
+    --accent: #106861;
+    --gutter: clamp(12px, 3vw, 32px);
+    --edge: max(var(--gutter), (100% - 1080px) / 2);
+}
+
+* { box-sizing: border-box; }
 body {
-    font-family: Arial, sans-serif;
-    background-color: #f7f7f7;
     margin: 0;
-    padding: 0;
+    background: #f4f6f8;
+    color: var(--ink);
+    font: 15px/1.5 system-ui, sans-serif;
+}
+
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid #3186ce; outline-offset: 2px; }
+html { scroll-padding-bottom: 90px; }
+
+#header, .brand, #header-nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
 }
 
 #header {
-    display: flex;
-    align-items: center;
-    padding: 10px;
-    background-color: #ddd;
-    border-bottom: 2px solid #aaa;
-}
-
-#container {
-    display: flex;
-}
-
-#content {
-    flex: 1;
-    padding: 20px;
-}
-
-#sidebar {
-    width: auto;
-    background: #fff;
-    border-right: 1px solid #ccc;
-    padding: 20px;
-    display: inline-block;
-}
-
-#sidebar.collapsed {
-    padding: 5px;
-}
-
-.form-field {
-    margin-bottom: 10px;
-}
-
-.form-field label {
-    display: inline-block;
-    width: 200px;
-    vertical-align: middle;
-}
-
-.btn {
-    background-color: #007BFF;
+    background: #142c40;
     color: white;
-    display: inline-block;
-    font-size: inherit;
-    line-height: inherit;
+    padding: 0 var(--edge);
+    column-gap: 40px;
+}
+
+.brand { gap: 10px; font-size: 20px; font-weight: 700; padding: 12px 0; }
+.header-logo { font-size: 28px; color: #ffce77; }
+#header-nav { column-gap: 20px; }
+.tab {
+    color: #d8e4ef;
     text-decoration: none;
-    padding: 8px 12px;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
+    padding: 20px 0;
+    border-bottom: 3px solid transparent;
+    font-weight: 550;
 }
 
-.btn:hover {
-    background-color: #0056b3;
-}
-
-/* Multiple select container styling */
-.multiple-select-container {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 10px;
-}
-
-/* Removed .dual-select-label rule since label is now inlined with the form-field */
-
-.multiple-select-selects {
-    display: flex;
-    flex-direction: row;
-    gap: 10px;
-    flex: 1;
-}
-
-.multiple-select-selects .select-block {
-    display: flex;
-    flex-direction: column;
-}
-
-.multiple-select-selects .select-block label {
-    margin-bottom: 5px;
-}
-
-.multiple-select-selects .select-block select {
-    width: 200px;
-    height: 150px;
-}
-
-.select-block.buttons {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    justify-content: center;
-}
-
-/* Tooltip styling */
-.tooltip-info {
-    font-size: 0.8em;
-    background-color: #f0f8ff;
-    border: 1px solid #ccc;
-    padding: 5px;
-    border-radius: 4px;
-    margin-top: 5px;
-}
-
-/* Additional consolidated styles from templates */
-
-#info-label {
-    font-style: italic;
-    font-size: 0.85em;
-    color: darkgreen;
-    margin-left: 10px;
-}
-
-#sidebar ul li a .full-label {
-    display: inline;
-}
-
-#sidebar ul li a .abbr-label {
-    display: none;
-}
-
-#sidebar.collapsed ul li a .full-label {
-    display: none;
-}
-
-#sidebar.collapsed ul li a .abbr-label {
-    display: inline;
-    font-size: 1.5em;
-    /* Optionally, center the abbreviation */
-    text-align: center;
-    width: 100%;
-}
-
-body {
-    text-align: left;
-}
-
-.container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-}
-
-.button-container {
-    display: flex;
-    justify-content: center;
-    gap: 20px;
-}
-
-.image-button {
-    cursor: pointer;
-    border: none;
-    background: none;
-    padding: 0;
-    outline: none;
-    transition: transform 0.3s;
-}
-
-.image-button:hover {
-    transform: scale(1.05);
-}
-
-.image-button img {
-    width: 200px;
-    height: 200px;
-    object-fit: cover;
-    border-radius: 8px;
-    border: 2px solid #ccc;
-}
-
-.label {
-    margin-top: 10px;
-    font-size: 1.2em;
-    color: #333;
-}
-
-table.zones-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-bottom: 20px;
-}
-
-table.zones-table th, table.zones-table td {
-    border: 1px solid #ccc;
-    padding: 8px;
-    text-align: left;
-}
-
-table.zones-table th {
-    background-color: #f2f2f2;
-}
-
-.edit-form {
-    text-align: left;
-}
-
-/* Ensure select boxes in multiple select container have a minimum width */
-.multiple-select-container select {
-    min-width: 90px;
-}
-
-.required-marker {
-    color: red;
-    margin-left: 4px;
-    font-weight: bold;
-}
-
-/* Additional Header Tabs Styling */
-.tabs {
-    background-color: #ddd;
-    padding: 10px;
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    border-radius: 5px;
-}
-
-#header-nav .tab {
-    flex: 0 0 150px;
-    height: 30px;
-    line-height: 30px;
-    text-align: center;
-    text-decoration: none;
-    color: #333;
-    border: 1px solid #aaa;
-    border-radius: 4px;
-    background-color: #f5f5f5;
-    margin: 2px;
-}
-
-#header-nav .tab:hover {
-    background-color: #e0e0e0;
+.tab:hover, .tab[aria-current] {
+    color: #ffce77;
+    border-color: currentColor;
 }
 
 .page-title {
-    flex: 1 1 auto;
-    text-align: center;
-    font-size: 1.5em;
-    font-weight: bold;
+    margin: 24px var(--edge) 16px;
+    font-size: clamp(24px, 4vw, 32px);
+    letter-spacing: -0.03em;
 }
 
-.header-logo {
-    flex: 0 0 auto;
-    height: 100px;
-    margin-right: 1rem;
+#container { margin: 0 var(--edge) 40px; }
+#content, .group-box, .edit-form > .form-field, .form-actions {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: var(--gutter);
+    box-shadow: 0 2px 4px #192e4006;
 }
 
-#header-nav {
-    flex: 0 0 auto;
+/* Wide tables scroll inside their panel, leaving the page and actions in place. */
+#content, .group-box, .form-field { overflow-x: auto; }
+#content:has(> .edit-form) {
+    background: transparent;
+    padding: 0;
+    border: 0;
+    overflow: visible;
+    box-shadow: none;
+}
+
+.group-box, .edit-form > .form-field {
+    min-width: 0;
+    margin: 0 0 16px;
+    padding-block: 18px;
+}
+
+.group-box legend {
+    float: left;
+    width: 100%;
+    padding: 0 0 12px;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.group-box legend + * { clear: both; }
+.form-field { padding: 6px 3px; }
+.form-field + .form-field { margin-top: 10px; }
+.tooltip-label {
+    display: inline-block;
+    width: min(235px, 100%);
+    vertical-align: middle;
+    font-weight: 600;
+    cursor: help;
+}
+
+.hint, .tooltip-info, .list-caption {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.tooltip-info, .static-label {
+    padding: 10px;
+    background: #edf6f5;
+    border-radius: 6px;
+    margin: 8px 0;
+}
+
+.required-marker { color: #b32936; margin-left: 4px; }
+input, select, button, textarea {
+    font: inherit;
+    color: inherit;
+    max-width: 100%;
+    accent-color: var(--accent);
+}
+
+input:not([type=checkbox], [type=radio], [type=submit]), select, textarea, button, .btn {
+    border: 1px solid #afbecb;
+    background: white;
+    border-radius: 7px;
+    padding: 7px 10px;
+}
+
+button, .btn {
+    display: inline-block;
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.btn { background: var(--accent); border-color: var(--accent); color: white; }
+button:hover, .btn:hover { background: #084e49; color: white; }
+.form-actions {
+    position: sticky;
+    bottom: 0;
     display: flex;
-    flex-wrap: wrap;
-    width: 312px;    /* 2 × (150px tab + 4px margin + 2px border) */
-    height: 108px;   /* 3 rows × (30px tab + 4px margin + 2px border) */
-    margin-left: auto;
+    justify-content: flex-end;
+    gap: 10px;
+    padding-block: 12px;
+    box-shadow: 0 -5px 20px #192e400c;
 }
 
-.instructions-container {
-    margin: 40px auto;
-    max-width: 800px;
-    padding: 20px;
-    background: #fff;
-    border: 1px solid #ccc;
-    border-radius: 8px;
-    text-align: left;
+.form-actions button, .btn.danger, .btn[value=delete] {
+    background: white;
+    color: var(--muted);
+    border-color: var(--line);
 }
 
+.form-actions button:hover { background: #eef3f7; }
+.btn.danger, .btn[value=delete] { color: #a72a34; }
+.btn.danger:hover, .btn[value=delete]:hover { background: #fff0f0; border-color: currentColor; }
+
+.multiple-select-row { display: flex; align-items: center; }
+.multiple-select-row > label { flex: 0 0 235px; }
+.multiple-select-container {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 6px 10px;
+}
+
+.list-caption { grid-row: 1; font-weight: 600; }
+.list-caption:last-of-type { grid-column: 3; color: var(--accent); }
+.multiple-select-container select { grid-row: 2; width: 100%; height: 128px; padding: 4px; }
+.multiple-select-container option { padding: 3px 6px; }
+.select-block, .reorder-buttons {
+    grid-row: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+}
+
+.reorder-buttons { grid-column: 4; }
+.select-block button, .reorder-buttons button { min-width: 34px; padding: 5px; }
+table { border-collapse: collapse; width: 100%; margin-bottom: 16px; }
+th, td { padding: 12px; border-bottom: 1px solid var(--line); text-align: left; }
+th { color: var(--muted); background: #f4f7fa; font-size: 14px; }
+tbody tr:hover { background: #f5faf9; }
+td a { font-weight: 600; }
+.zones-table td:last-child { white-space: nowrap; }
+.device-period-map select { min-width: 185px; }
+
+@media (max-width: 850px) {
+    #header-nav { width: 100%; gap: 0 14px; }
+    .tab { padding: 8px 0; font-size: 14px; }
+    .multiple-select-row { display: block; }
+    .tooltip-label { display: block; width: 100%; margin-bottom: 6px; }
+    .multiple-select-container { gap: 5px; }
+    .reorder-buttons { grid-row: 3; grid-column: 3; flex-direction: row; }
+    .form-field > div { max-width: 100%; }
+    .zones-table th, .zones-table td { padding: 8px; }
+}
+
+@media (max-width: 680px) {
+    #zones-list thead, #zones-list td:first-child { display: none; }
+    #zones-list tr {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        padding: 10px 0;
+        border-bottom: 1px solid var(--line);
+    }
+    #zones-list td { border: none; padding: 4px; }
+    #zones-list td:not([data-label]) { grid-column: 1 / -1; overflow-wrap: anywhere; }
+    #zones-list td[data-label] { display: flex; flex-direction: column; justify-content: space-between; }
+    #zones-list td[data-label]::before {
+        content: attr(data-label);
+        color: var(--muted);
+        font-size: 13px;
+    }
+}
+
+.instructions-container { max-width: 800px; margin: auto; }
+body > hr { display: none; }
+#documentation-snippet:empty { display: none; }
 #documentation-snippet {
     padding: 20px;
     border-left: 1px solid #ddd;
     border-right: 1px solid #ddd;
     background-color: #fff;
-    margin: 20px 0;
+    margin: 20px var(--edge);
     line-height: 1.6;
 }
 
@@ -325,25 +270,4 @@ table.zones-table th {
 
 #documentation-snippet img {
     max-width: 100%;
-}
-
-/* Reorder buttons for lighting periods */
-.reorder-buttons {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 5px;
-}
-
-.reorder-buttons button {
-  background-color: #f0f0f0;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  cursor: pointer;
-  padding: 4px 8px;
-  font-size: 14px;
-}
-
-.reorder-buttons button:hover {
-  background-color: #e0e0e0;
 }

@@ -2,6 +2,7 @@
 <html>
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Zone Configuration - Indigo Auto Lights</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
 </head>
@@ -25,7 +26,7 @@
             {% endif %}
             {% endfor %}
             {{ render_field(zone_form.device_period_map) }}
-            <div>
+            <div class="form-actions">
                 <input type="submit" value="Save" class="btn">
                 <button type="button" class="btn" onclick="window.location.href='{{ url_for('zones') }}'">Cancel</button>
             </div>

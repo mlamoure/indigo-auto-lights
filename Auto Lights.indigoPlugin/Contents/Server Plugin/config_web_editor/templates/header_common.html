@@ -1,15 +1,22 @@
 <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}" type="image/x-icon">
 <link rel="icon"          href="{{ url_for('static', filename='favicon.ico') }}" type="image/x-icon">
 {% set page_title = page_title|default("Indigo Auto Lights") %}
-<div id="header">
-    <img src="{{ url_for('static', filename='images/icon.png') }}" alt="Logo" class="header-logo">
-    <div class="page-title">{{ page_title }}</div>
-    <nav id="header-nav">
-        <a href="{{ url_for('plugin_config') }}" class="tab">Auto Lights Configuration</a>
-        <a href="{{ url_for('zones') }}" class="tab">Zones</a>
-        <a href="{{ url_for('lighting_periods') }}" class="tab">Lighting Periods</a>
-        <a href="{{ url_for('config_backup') }}" class="tab">Config Backup</a>
-        <a href="{{ url_for('index') }}" class="tab">Documentation</a>
+<header id="header">
+    <div class="brand">
+        <span class="header-logo" aria-hidden="true">☀︎</span>
+        Auto Lights
+    </div>
+    <nav id="header-nav" aria-label="Auto Lights">
+        {% for route, label, pages in [
+            ('zones', 'Zones', ['Lighting Zones', 'Zone Editor']),
+            ('lighting_periods', 'Lighting Periods', ['Lighting Periods', 'Lighting Period Editor']),
+            ('plugin_config', 'Settings', ['Auto Lights Configuration']),
+            ('config_backup', 'Backups', ['Configuration Backup']),
+            ('index', 'Help', ['Documentation'])
+        ] %}
+        <a href="{{ url_for(route) }}" class="tab"{% if page_title in pages %} aria-current="page"{% endif %}>{{ label }}</a>
+        {% endfor %}
     </nav>
-</div>
+</header>
+<h1 class="page-title">{{ page_title }}</h1>
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>

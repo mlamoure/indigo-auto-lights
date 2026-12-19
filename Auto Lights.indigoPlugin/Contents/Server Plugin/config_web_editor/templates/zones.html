@@ -2,6 +2,7 @@
 <html>
   <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Zones - Indigo Auto Lights</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
   </head>
@@ -20,6 +21,9 @@
                 <tr>
                   <th>#</th>
                   <th>Zone Name</th>
+                  <th>Lights</th>
+                  <th>Presence devices</th>
+                  <th>Periods</th>
                   <th>Actions</th>
                 </tr>
               </thead>
@@ -27,8 +31,13 @@
                 {% for zone_form in zones_forms %}
                   <tr>
                     <td>{{ loop.index }}</td>
-                    <td>{{ zone_form.name.data }}</td>
-                    <td><a class="btn" href="{{ url_for('zone_config', zone_id=loop.index0) }}">Edit</a> <button type="button" class="btn" onclick="confirmDelete({{ loop.index0 }})">Delete</button></td>
+                    {% set devices = zone_form.device_settings.data %}
+                    {% set lights = (devices.on_lights_dev_ids or []) + (devices.off_lights_dev_ids or []) %}
+                    <td><a href="{{ url_for('zone_config', zone_id=loop.index0) }}">{{ zone_form.name.data }}</a></td>
+                    <td data-label="Lights">{{ lights|unique|list|length }}</td>
+                    <td data-label="Presence devices">{{ (devices.presence_dev_ids or [])|length }}</td>
+                    <td data-label="Periods">{{ (zone_form.lighting_period_ids.data or [])|length }}</td>
+                    <td><a class="btn" href="{{ url_for('zone_config', zone_id=loop.index0) }}">Edit</a> <button type="button" class="btn danger" onclick="confirmDelete({{ loop.index0 }})">Delete</button></td>
                   </tr>
                 {% endfor %}
               </tbody>
