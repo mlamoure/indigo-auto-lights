@@ -478,9 +478,7 @@ class Plugin(indigo.PluginBase):
 
         # Apply state change and dispatch processing
         if dev_type == "auto_lights_config":
-            if desired_state is None:
-                desired_state = not dev.onOffState
-            dev.updateStateOnServer("onOffState", desired_state)
+            self._agent.config.apply_enabled_command(dev, desired_state)
             self._agent.process_all_zones()
         else:
             zone_index = int(dev.pluginProps.get("zone_index", -1))
