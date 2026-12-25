@@ -435,7 +435,11 @@ def test_only_failing_device_suppressed(mock_send, multi_device_agent):
 
     agent.process_zone(zone)
 
+    # Suppression takes several re-evaluation rounds, and the zone is briefly
+    # not checked out between them, so wait for the outcome itself first.
     deadline = time.monotonic() + 10.0
+    while not zone._is_device_suppressed(dev_bad) and time.monotonic() < deadline:
+        time.sleep(0.05)
     while zone.checked_out and time.monotonic() < deadline:
         time.sleep(0.05)
 

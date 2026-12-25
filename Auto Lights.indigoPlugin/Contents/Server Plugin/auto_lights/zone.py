@@ -227,6 +227,13 @@ class Zone(AutoLightsBase):
         self._reeval_lock = threading.Lock()
         self._reeval_limit_warned = False
         self._indigo_dev_id: Optional[int] = None
+
+        # Whether the zone is enabled; None until seeded from the Indigo device.
+        # Held here because device objects are copies that can predate the last
+        # on/off command. _enabled_lock keeps this flag and the device's
+        # onOffState in step when a command and a sync run on different threads.
+        self._enabled: Optional[bool] = None
+        self._enabled_lock = threading.RLock()
         # global behavior variables map
         self._global_behavior_variables_map: dict[str, bool] = {}
 
@@ -332,9 +339,9 @@ class Zone(AutoLightsBase):
 
     @property
     def enabled(self) -> bool:
-        """Indicates whether the zone is enabled via its Indigo Relay device."""
+        """Indicates whether the zone is enabled (on/off state of its Indigo device)."""
         try:
-            result = bool(self.indigo_dev.onState)
+            result = self._get_enabled_flag()
             self._debug_log(f"enabled={result}")
             return result
         except Exception as e:
@@ -345,6 +352,9 @@ class Zone(AutoLightsBase):
     def enabled(self, value: bool) -> None:
         """
         Sets the zone's enabled state by toggling the Indigo device on or off.
+
+        Indigo routes the command to Plugin.actionControlDevice, which changes
+        the flag through apply_enabled_command().
         """
         dev = self.indigo_dev
         if dev is None:
@@ -356,6 +366,31 @@ class Zone(AutoLightsBase):
                 indigo.device.turnOff(self.indigo_dev.id)
         except Exception as e:
             self.logger.error(f"Zone '{self._name}': failed to set enabled state: {e}")
+
+    def _get_enabled_flag(self) -> bool:
+        """Return the enabled flag, seeding it once from the Indigo device."""
+        if self._enabled is None:
+            # Read outside the lock: this may create the device.
+            dev = self.indigo_dev
+            with self._enabled_lock:
+                # A command may have set the flag since the read; it wins.
+                if self._enabled is None:
+                    self._enabled = bool(dev.onState)
+        return self._enabled
+
+    def apply_enabled_command(self, dev: indigo.Device, value: Optional[bool]) -> None:
+        """
+        Apply an on/off command to the flag and the zone's Indigo device.
+
+        Only the on/off handler (Plugin.actionControlDevice) calls this.
+
+        Args:
+            dev (indigo.Device): The zone's Indigo device.
+            value (Optional[bool]): The desired state, or None to toggle.
+        """
+        with self._enabled_lock:
+            self._enabled = not self.enabled if value is None else value
+            dev.updateStateOnServer("onOffState", self._enabled)
 
     @property
     def unlock_when_no_presence(self) -> bool:
@@ -1433,6 +1468,9 @@ class Zone(AutoLightsBase):
                 props={"zone_index": self.zone_index},
             )
             self._indigo_dev_id = dev.id
+            # A new zone starts enabled. `dev` predates the turnOn below, so
+            # seeding from it would disable the zone.
+            self._enabled = True
             indigo.device.turnOn(dev.id, delay=0)
             self.logger.info(
                 f"🆕 Created new Indigo device for Zone '{self.name}' (id: {dev.id})"
@@ -1529,24 +1567,27 @@ class Zone(AutoLightsBase):
                     )
             except Exception as e:
                 self.logger.error(f"Failed to sync states for zone '{self._name}': {e}")
-            # Update onOffState with UI value
+            # Update onOffState with UI value. The value comes from the zone's
+            # flag, never from `dev`: that copy may predate an on/off command,
+            # and writing its value back would undo the command.
             try:
-                on_state = dev.onState
-                if self.locked:
-                    ui = "Locked"
-                elif on_state:
-                    if self.has_presence_detected():
-                        ui = "Enabled - Presence Active"
+                with self._enabled_lock:
+                    enabled = self._get_enabled_flag()
+                    if self.locked:
+                        ui = "Locked"
+                    elif enabled:
+                        if self.has_presence_detected():
+                            ui = "Enabled - Presence Active"
+                        else:
+                            ui = "Enabled - No Presence"
                     else:
-                        ui = "Enabled - No Presence"
-                else:
-                    ui = "Disabled"
-                if hasattr(dev, "updateStateOnServer"):
-                    dev.updateStateOnServer("onOffState", on_state, uiValue=ui)
-                else:
-                    self.logger.debug(
-                        "Device does not support updateStateOnServer, skipping onOffState update"
-                    )
+                        ui = "Disabled"
+                    if hasattr(dev, "updateStateOnServer"):
+                        dev.updateStateOnServer("onOffState", enabled, uiValue=ui)
+                    else:
+                        self.logger.debug(
+                            "Device does not support updateStateOnServer, skipping onOffState update"
+                        )
             except Exception as e:
                 self.logger.error(
                     f"Failed to update onOffState for zone '{self._name}': {e}"

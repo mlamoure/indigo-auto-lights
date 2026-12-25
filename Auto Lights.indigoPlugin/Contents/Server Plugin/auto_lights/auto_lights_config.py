@@ -1,6 +1,6 @@
 import json
 from pathlib import Path
-from typing import List, Tuple
+from typing import List, Optional, Tuple
 
 from .auto_lights_base import AutoLightsBase
 from .brightness_plan import BrightnessPlan
@@ -46,7 +46,9 @@ class AutoLightsConfig(AutoLightsBase):
         """
         super().__init__()
         self.log_non_events = False
-        self._enabled = False
+        # Whether the plugin is enabled; None until seeded from the Indigo device.
+        # Held here because a device copy can predate the last on/off command.
+        self._enabled: Optional[bool] = None
 
         # Indigo device ID for global config
         self._indigo_dev_id = None
@@ -88,12 +90,20 @@ class AutoLightsConfig(AutoLightsBase):
         """
         Indicates whether the plugin is enabled via the global config device.
         """
-        return bool(self.indigo_dev.onState)
+        if self._enabled is None:
+            dev = self.indigo_dev
+            # Creating the device, or a command since the read, sets the flag.
+            if self._enabled is None:
+                self._enabled = bool(dev.onState)
+        return self._enabled
 
     @enabled.setter
     def enabled(self, value: bool) -> None:
         """
         Toggles the global config device to enable/disable the plugin.
+
+        Indigo routes the command to Plugin.actionControlDevice, which changes
+        the flag through apply_enabled_command().
         """
         dev = self.indigo_dev
         if dev is None:
@@ -103,6 +113,15 @@ class AutoLightsConfig(AutoLightsBase):
             indigo.device.turnOn(self.indigo_dev.id)
         else:
             indigo.device.turnOff(self.indigo_dev.id)
+
+    def apply_enabled_command(self, dev: indigo.Device, value: Optional[bool]) -> None:
+        """
+        Apply an on/off command (None = toggle) to the flag and the global device.
+
+        Only the on/off handler (Plugin.actionControlDevice) calls this.
+        """
+        self._enabled = not self.enabled if value is None else value
+        dev.updateStateOnServer("onOffState", self._enabled)
 
     @property
     def default_lock_duration(self) -> int:
@@ -247,9 +266,13 @@ class AutoLightsConfig(AutoLightsBase):
                     ("🌐", f"Global Variable '{var_name}' is True and applies to Zone")
                 )
             elif comp_type == "is TRUE (bool)" and lc_current in ["true", "1"]:
-                plan_contribs.append(("🌐", f"Global Variable '{var_name}' is True and applies to Zone"))
+                plan_contribs.append(
+                    ("🌐", f"Global Variable '{var_name}' is True and applies to Zone")
+                )
             elif comp_type == "is FALSE (bool)" and lc_current in ["false", "0"]:
-                plan_contribs.append(("🌐", f"Global Variable '{var_name}' is True and applies to Zone"))
+                plan_contribs.append(
+                    ("🌐", f"Global Variable '{var_name}' is True and applies to Zone")
+                )
             elif lc_current == lc_var_value:
                 plan_contribs.append(
                     ("🌐", f"Global Variable '{var_name}' is True and applies to Zone")
@@ -293,6 +316,11 @@ class AutoLightsConfig(AutoLightsBase):
                 props={},
             )
             self._indigo_dev_id = dev.id
+            # The plugin starts enabled. `dev` predates the turnOn below, so the
+            # flag cannot be seeded from it. Write the state too: the on/off
+            # handler ignores commands until the agent exists.
+            self._enabled = True
+            dev.updateStateOnServer("onOffState", True)
             indigo.device.turnOn(dev.id)
             self.logger.info(
                 f"🆕 Created new Indigo device for Auto Lights Global Config "

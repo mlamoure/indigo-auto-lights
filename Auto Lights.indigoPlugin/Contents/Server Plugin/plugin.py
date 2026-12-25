@@ -465,9 +465,9 @@ class Plugin(indigo.PluginBase):
         if dev_type not in ("auto_lights_config", "auto_lights_zone"):
             return
 
-        # Determine desired on/off state
+        # Determine desired on/off state (None = toggle)
         if action_type == indigo.kDeviceAction.Toggle:
-            desired_state = not dev.onOffState
+            desired_state = None
         elif action_type in (indigo.kDeviceAction.TurnOn, indigo.kDeviceAction.TurnOff):
             desired_state = action_type == indigo.kDeviceAction.TurnOn
         else:
@@ -476,11 +476,9 @@ class Plugin(indigo.PluginBase):
             )
             return
 
-        # Apply state change
-        dev.updateStateOnServer("onOffState", desired_state)
-
-        # Dispatch processing
+        # Apply state change and dispatch processing
         if dev_type == "auto_lights_config":
+            self._agent.config.apply_enabled_command(dev, desired_state)
             self._agent.process_all_zones()
         else:
             zone_index = int(dev.pluginProps.get("zone_index", -1))
@@ -489,8 +487,12 @@ class Plugin(indigo.PluginBase):
                 None,
             )
             if zone:
+                zone.apply_enabled_command(dev, desired_state)
                 self._agent.process_zone(zone)
             else:
+                if desired_state is None:
+                    desired_state = not dev.onOffState
+                dev.updateStateOnServer("onOffState", desired_state)
                 self.logger.error(
                     f"actionControlDevice: Zone with index {zone_index} not found."
                 )

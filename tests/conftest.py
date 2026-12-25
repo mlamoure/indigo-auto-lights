@@ -101,6 +101,7 @@ class Device:
 
     def replaceOnServer(self): pass
     def updateStatesOnServer(self, state_list): pass
+    def updateStateOnServer(self, key, value, uiValue=None): pass
 
 
 class DimmerDevice(Device):

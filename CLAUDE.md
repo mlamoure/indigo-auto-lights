@@ -89,6 +89,8 @@ This is an Indigo Home Automation plugin for automatic lighting control written 
 
 **Zones**: Logical groupings of lights with shared automation rules, presence sensors, and luminance sensors.
 
+**Zone Enabled State**: Whether a zone (or the whole plugin, `AutoLightsConfig`) is enabled is a flag held in memory, seeded once from its Indigo device. Only the on/off handler (`Plugin.actionControlDevice` → `apply_enabled_command()`) changes it, and `Zone.sync_indigo_device()` writes `onOffState` from it. Never derive the value from a device read: `indigo.devices[id]` returns a copy, and a copy from before a command, written back by the sync, silently undoes that command. Tests for this need `tests/copy_semantics.py`, because the default stub returns the live object and cannot show the bug.
+
 **Zone Locking**: Temporary override mechanism that prevents automation when users manually control lights. Locks expire after configurable timeouts or can be reset.
 
 **Presence-Based Control**: Uses motion sensors or virtual presence devices to determine zone occupancy before turning on lights.
@@ -105,7 +107,7 @@ This is an Indigo Home Automation plugin for automatic lighting control written 
 
 ### Testing
 
-Tests use pytest with a custom `conftest.py` that stubs the Indigo module since tests run outside the Indigo environment. The test suite covers zone logic, locking mechanisms, and configuration validation.
+Tests use pytest with a custom `conftest.py` that stubs the Indigo module since tests run outside the Indigo environment. The test suite covers zone logic, locking mechanisms, and configuration validation. The stub returns live, shared device objects; for behavior that depends on Indigo's device copies, a test opts in to `CopySemanticsServer` (`tests/copy_semantics.py`), as `tests/test_enabled_state.py` does.
 
 ### Plugin Integration
 

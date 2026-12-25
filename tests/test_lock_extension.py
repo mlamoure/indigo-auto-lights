@@ -104,7 +104,8 @@ def test_no_extension_when_zone_disabled(cfg):
     """Disabled zone must not extend lock even with active presence."""
     cfg_obj = cfg("scenario1_presence_dark_adjust_false.yaml")
     zone = cfg_obj.zones[0]
-    zone.enabled = False
+    # What the on/off handler does; the stub does not route commands to a plugin.
+    zone.apply_enabled_command(zone.indigo_dev, False)
     zone.extend_lock_when_active = True
     zone.lock_extension_duration = 5
     zone._runtime_cache.clear()
